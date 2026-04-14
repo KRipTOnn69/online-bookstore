@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - Online Bookstore{% endblock %}
+
+{% block content %}
+<h3 class="mb-4 fw-bold"><i class="bi bi-cart3"></i> Shopping Cart</h3>
+
+{% if cart_items %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead style="background: var(--primary-gradient); color: white;">
+                <tr>
+                    <th class="py-3">Book</th>
+                    <th class="py-3">Price</th>
+                    <th class="py-3">Quantity</th>
+                    <th class="py-3">Subtotal</th>
+                    <th class="py-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="{{ item.book.image_url }}" alt="{{ item.book.title }}" style="width: 50px; height: 70px; object-fit: cover;" class="me-3 rounded shadow-sm">
+                            <div>
+                                <strong>{{ item.book.title }}</strong><br>
+                                <small class="text-muted">{{ item.book.author }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="price-tag" style="font-size: 1rem;">&#8377;{{ "%.0f"|format(item.book.price) }}</td>
+                    <td>
+                        <form action="{{ url_for('cart.update_cart', item_id=item.id) }}" method="POST" class="d-flex" style="width: 120px;">
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="99" class="form-control form-control-sm me-1">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td class="fw-bold">&#8377;{{ "%.0f"|format(item.book.price * item.quantity) }}</td>
+                    <td>
+                        <form action="{{ url_for('cart.remove_from_cart', item_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <td colspan="3" class="text-end"><strong class="fs-5">Total:</strong></td>
+                    <td><strong class="price-tag fs-4">&#8377;{{ "%.0f"|format(total) }}</strong></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="text-end mt-4">
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary me-2">
+        <i class="bi bi-arrow-left"></i> Continue Shopping
+    </a>
+    <form action="{{ url_for('cart.checkout') }}" method="POST" class="d-inline">
+        <button type="submit" class="btn btn-success btn-lg">
+            <i class="bi bi-bag-check"></i> Checkout
+        </button>
+    </form>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-cart-x" style="font-size: 5rem; color: #667eea;"></i>
+    <p class="mt-3 text-muted fs-5">Your cart is empty.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-book"></i> Browse Books
+    </a>
+</div>
+{% endif %}
+{% endblock %}

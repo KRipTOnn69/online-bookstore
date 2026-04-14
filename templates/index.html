@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Online Bookstore{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+{% if not search and not current_category %}
+<div class="hero-section rounded-4 shadow mb-4 p-5">
+    <h1><i class="bi bi-book-half"></i> Welcome to BookStore</h1>
+    <p class="lead mb-0">Discover your next favourite read from our curated collection</p>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Category Sidebar -->
+    <div class="col-md-3">
+        <div class="card category-card mb-4 shadow-sm">
+            <div class="card-header text-white py-3" style="background: var(--primary-gradient);">
+                <i class="bi bi-tags-fill"></i> <strong>Categories</strong>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('main.index') }}"
+                   class="list-group-item list-group-item-action {% if not current_category %}active{% endif %}">
+                    <i class="bi bi-grid-3x3-gap"></i> All Books
+                </a>
+                {% for cat in categories %}
+                <a href="{{ url_for('main.index', category=cat) }}"
+                   class="list-group-item list-group-item-action {% if current_category == cat %}active{% endif %}">
+                    {% if cat == 'Fiction' %}<i class="bi bi-pen"></i>
+                    {% elif cat == 'Computer Science' %}<i class="bi bi-laptop"></i>
+                    {% elif cat == 'Science' %}<i class="bi bi-rocket"></i>
+                    {% elif cat == 'History' %}<i class="bi bi-clock-history"></i>
+                    {% elif cat == 'Philosophy' %}<i class="bi bi-lightbulb"></i>
+                    {% elif cat == 'Fantasy' %}<i class="bi bi-stars"></i>
+                    {% else %}<i class="bi bi-bookmark"></i>
+                    {% endif %}
+                    {{ cat }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div class="col-md-9">
+        {% if search %}
+            <h5 class="mb-3"><i class="bi bi-search"></i> Search results for "{{ search }}"</h5>
+        {% elif current_category %}
+            <h5 class="mb-3"><i class="bi bi-collection"></i> {{ current_category }}</h5>
+        {% else %}
+            <h5 class="mb-3"><i class="bi bi-fire"></i> All Books</h5>
+        {% endif %}
+
+        {% if books.items %}
+        <div class="row">
+            {% for book in books.items %}
+            <div class="col-md-4 col-sm-6 mb-4">
+                <div class="card book-card h-100 shadow-sm">
+                    <div class="img-overlay-wrap">
+                        <img src="{{ book.image_url }}" class="card-img-top" alt="{{ book.title }}">
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title fw-bold">{{ book.title }}</h6>
+                        <p class="text-muted small mb-1"><i class="bi bi-person"></i> {{ book.author }}</p>
+                        <p class="small mb-2">
+                            <span class="badge bg-light text-dark"><i class="bi bi-tag"></i> {{ book.category or 'Uncategorized' }}</span>
+                        </p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="price-tag">&#8377;{{ "%.0f"|format(book.price) }}</span>
+                                {% if book.stock > 0 %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> In Stock</span>
+                                {% else %}
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Out of Stock</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('main.book_detail', book_id=book.id) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                                {% if current_user.is_authenticated and book.stock > 0 %}
+                                <form action="{{ url_for('cart.add_to_cart', book_id=book.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        <i class="bi bi-cart-plus"></i> Add to Cart
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if books.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.index', page=books.prev_num, category=current_category, search=search) }}">
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                {% endif %}
+                {% for p in books.iter_pages() %}
+                    {% if p %}
+                        <li class="page-item {% if p == books.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.index', page=p, category=current_category, search=search) }}">{{ p }}</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                {% if books.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.index', page=books.next_num, category=current_category, search=search) }}">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-search" style="font-size: 4rem; color: #667eea;"></i>
+                <p class="mt-3 text-muted fs-5">No books found.</p>
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary">Browse All Books</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

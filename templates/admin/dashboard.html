@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4 fw-bold"><i class="bi bi-speedometer2"></i> Admin Dashboard</h3>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow border-0" style="background: var(--primary-gradient);">
+            <div class="card-body text-center text-white p-4">
+                <i class="bi bi-book" style="font-size: 2.5rem;"></i>
+                <h2 class="mt-2">{{ total_books }}</h2>
+                <p class="mb-3">Total Books</p>
+                <a href="{{ url_for('admin.books') }}" class="btn btn-light btn-sm">Manage Books</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow border-0" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+            <div class="card-body text-center text-white p-4">
+                <i class="bi bi-bag-check" style="font-size: 2.5rem;"></i>
+                <h2 class="mt-2">{{ total_orders }}</h2>
+                <p class="mb-3">Total Orders</p>
+                <a href="{{ url_for('admin.orders') }}" class="btn btn-light btn-sm">View Orders</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow border-0" style="background: var(--warm-gradient);">
+            <div class="card-body text-center text-white p-4">
+                <i class="bi bi-plus-circle" style="font-size: 2.5rem;"></i>
+                <h2 class="mt-2">New</h2>
+                <p class="mb-3">Add Book</p>
+                <a href="{{ url_for('admin.add_book') }}" class="btn btn-light btn-sm">Add Book</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-bold" style="background: var(--primary-gradient); color: white;">
+        <i class="bi bi-clock-history"></i> Recent Orders
+    </div>
+    <div class="card-body">
+        {% if recent_orders %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Order #</th><th>User</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.user.username }}</td>
+                        <td class="price-tag" style="font-size: 1rem;">&#8377;{{ "%.0f"|format(order.total) }}</td>
+                        <td><span class="badge bg-success">{{ order.status }}</span></td>
+                        <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3 mb-0">No orders yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

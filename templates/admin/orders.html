@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}All Orders - Admin{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-bag"></i> All Orders</h3>
+
+{% if orders %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.user.username }} ({{ order.user.email }})</td>
+                <td>{{ order.items|length }} item(s)</td>
+                <td>${{ "%.2f"|format(order.total) }}</td>
+                <td><span class="badge bg-success">{{ order.status }}</span></td>
+                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No orders yet.</p>
+{% endif %}
+{% endblock %}
